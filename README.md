@@ -1,127 +1,48 @@
-# Primetrade.ai-Assignment
-Data analysis project exploring how Bitcoin market sentiment (Fear vs Greed) influences trader behavior and performance using Hyperliquid trading data. Includes data cleaning, exploratory analysis, trader segmentation, and strategy insights.
+# Primetrade.ai Assignment — Trader Activity and Market Sentiment
 
-# 📊 Trader Performance vs Market Sentiment Analysis
+Historical analytics assignment exploring associations between Bitcoin Fear & Greed sentiment labels and Hyperliquid trade records. This repository documents a learning exercise, not a verified trading strategy or evidence of causal influence.
 
-## 📌 Project Overview
+## Repository files
 
-This project analyzes how **Bitcoin market sentiment (Fear vs Greed)** influences trader behavior and trading performance on the **Hyperliquid trading platform**.
+- [notebook/analysis.ipynb](notebook/analysis.ipynb) — pandas preparation, daily grouping, descriptive comparisons and a plotting example.
+- [requirements.txt](requirements.txt) — unpinned Python dependencies.
+- [outputs/pnl_vs_sentiment.png](outputs/pnl_vs_sentiment.png) — existing output artifact; the committed image is blank in the December 2026 review, so it is not usable as evidence of any observed result.
 
-The objective is to identify patterns between market psychology and trader decisions, and to derive **actionable insights** that could help design smarter trading strategies.
+## Reproduce with authorized data
 
-This project was completed as part of a **Data Science / Data Analytics Intern assignment**.
+The notebook expects two CSV files at these relative paths when opened from the `notebook/` directory:
 
----
+- `../data/fear_greed_index.csv` — date and sentiment classification.
+- `../data/historical_data.csv` — trade records, including Account, Side, timestamps and Closed PnL.
 
-## 🎯 Objectives
+The repository does not include a `data/` directory. The original assignment README referenced [sentiment data](https://drive.google.com/file/d/1PgQC0tO8XN-wqkNyghWc_-mnrYv_nhSf/view?usp=sharing) and [historical data](https://drive.google.com/file/d/1IAfLZwu6rJzyWKgBToqwSmmVYU6VbjVs/view?usp=sharing). Availability, source provenance and redistribution rights have not been verified. Use only authorized copies; do not publish account-level data.
 
-- Analyze relationship between **market sentiment** and **trader profitability**
-- Study behavioral changes under Fear vs Greed conditions
-- Measure trader performance metrics such as:
-  - Daily PnL
-  - Win rate
-  - Trading frequency
-  - Position bias (Long vs Short)
-- Segment traders based on behavior
-- Generate data-driven trading insights and strategy recommendations
+Install dependencies in a separate Python environment:
 
----
+```sh
+python -m pip install -r requirements.txt
+cd notebook
+jupyter notebook analysis.ipynb
+```
 
-## 📂 Datasets
+Use a pandas version that supports the notebook's mixed-date parsing option. Versions are not pinned; a complete fresh execution has not been verified.
 
-### 1️⃣ Bitcoin Market Sentiment (Fear & Greed Index)
+## What the notebook computes
 
-Contains daily market sentiment classification.
+- Strips headers, renames selected trade fields and derives dates from the recorded IST timestamps.
+- Left-joins trade rows to sentiment classifications by date; removes missing sentiment for the boxplot.
+- Sums recorded Closed PnL per account/date, counts rows by day and calculates the fraction of rows with positive Closed PnL.
+- Cross-tabulates recorded Side values by sentiment and labels accounts Frequent when their row count exceeds 50, otherwise Rare.
 
-**Columns:**
-- `timestamp`
-- `value`
-- `classification` (Fear / Greed)
-- `date`
+These are descriptive calculations. Row counts need not represent unique trades, positive Closed PnL frequency is not necessarily a position-level win rate, and Buy/Sell cannot establish net long/short position without additional position data.
 
-🔗 Dataset Link:  
-https://drive.google.com/file/d/1PgQC0tO8XN-wqkNyghWc_-mnrYv_nhSf/view?usp=sharing
+## Review and limits
 
----
+The 31 December/1 January source review identified two reproducibility concerns:
 
-### 2️⃣ Historical Trader Data (Hyperliquid)
+1. The date join has no explicit uniqueness/cardinality validation. If a date appears twice in sentiment, a single fictional trade with PnL 100 could expand to two rows with summed PnL 200. Verify one appropriate sentiment record per date and reconcile row counts and totals before interpreting aggregates.
+2. The notebook saves the plot before displaying it, then calls `plt.savefig` again in a later cell. The committed PNG is blank. Regenerate the chart from authorized input in a fresh run, retain one explicit figure save before display, and verify the resulting image before sharing it.
 
-Contains detailed trade execution records.
+No fresh dataset, model, statistical test, trade strategy, financial outcome or prediction has been validated in this review. Any apparent sentiment relationship may reflect other market factors or sample selection. No leverage, trade or investment recommendation is made.
 
-**Key Fields:**
-- Account
-- Coin
-- Execution Price
-- Size Tokens / Size USD
-- Side (Buy/Sell)
-- Timestamp IST
-- Closed PnL
-- Transaction details
-
-🔗 Dataset Link:  
-https://drive.google.com/file/d/1IAfLZwu6rJzyWKgBToqwSmmVYU6VbjVs/view?usp=sharing
-
----
-
-## 🛠️ Tools & Technologies
-
-- Python
-- Pandas
-- NumPy
-- Matplotlib
-- Seaborn
-- Jupyter Notebook
-
----
-
-## ⚙️ Project Workflow
-
-### 1. Data Preparation
-- Loaded datasets
-- Cleaned column names
-- Converted timestamps to datetime format
-- Aligned datasets on daily date level
-- Merged trader data with sentiment data
-
-### 2. Feature Engineering
-Created analytical metrics:
-- Daily PnL per trader
-- Win/Loss indicator
-- Trading frequency
-- Long vs Short ratio
-- Trader activity segmentation
-
-### 3. Exploratory Data Analysis
-Analyzed:
-- Profitability across Fear vs Greed markets
-- Behavioral changes in trading patterns
-- Distribution of trader profits
-- Sentiment-based performance differences
-
-### 4. Visualization
-Generated charts including:
-- PnL distribution by sentiment
-- Trading behavior comparison
-- Sentiment impact analysis
-
-### 5. Insights & Strategy Recommendations
-Derived actionable rules based on observed patterns.
-
----
-
-## 📊 Key Insights
-
-- Trader profitability varies significantly between Fear and Greed market conditions.
-- Trading behavior changes depending on market sentiment.
-- Certain trader segments perform consistently better under specific sentiment regimes.
-- Market psychology strongly influences risk-taking behavior.
-
----
-
-## 🧠 Strategy Recommendations
-
-Example data-driven rules:
-
-- Reduce leverage exposure during Fear sentiment periods.
-- Increase trade participation selectively during Greed markets.
-- Frequent traders adapt better to sentiment shifts compared to infrequent traders.
+The repository contains a file named `LICENSE`, but its current text is not a recognizable license grant. No rights to redistribute the underlying data or third-party assets are claimed by this README.
